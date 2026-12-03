@@ -1,0 +1,25 @@
+{
+  "name": "cubedsa",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@cubedsa/frontend",
+    "dev:frontend": "npm run dev --workspace=@cubedsa/frontend",
+    "dev:backend": "npm run dev --workspace=@cubedsa/backend",
+    "build": "npm run build --workspace=@cubedsa/frontend && npm run build --workspace=@cubedsa/backend",
+    "build:frontend": "npm run build --workspace=@cubedsa/frontend",
+    "build:backend": "npm run build --workspace=@cubedsa/backend",
+    "start": "npm run start --workspace=@cubedsa/backend",
+    "lint": "npm run lint --workspaces",
+    "clean": "npm run clean --workspaces --if-present"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

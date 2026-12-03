@@ -1,0 +1,6 @@
+{
+  "name": "CubeDSA",
+  "description": "Interactive 3D Data Structures & Algorithms visualizer featuring 3D Pathfinding Lattice (A*, BFS, DFS), 3D Binary Search Trees, and 3D Minimax with Alpha-Beta Pruning.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
