@@ -31,20 +31,7 @@ CubeDSA-main/
     └── src/
 ```
 
-## Run Locally
 
-**Prerequisites:** Node.js >= 20
-
-1. Install all workspace dependencies from the repository root:
-   ```bash
-   npm install
-   ```
-2. Copy `.env.example` to `.env.local` and set `GEMINI_API_KEY` if using AI step explanations.
-3. Start the frontend and backend in separate terminals:
-   ```bash
-   npm run dev:backend
-   npm run dev:frontend
-   ```
 4. Type-check or build all workspaces:
    ```bash
    npm run lint
