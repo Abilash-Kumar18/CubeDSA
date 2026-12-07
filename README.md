@@ -122,6 +122,198 @@ Run from the repository root:
 
 ---
 
+## Architecture & Flow Diagrams
+
+The diagrams below outline the target full-stack CubeDSA architecture and user/component flows (detailed in [Pages & Component Flow](Docs/CubeDSA_Pages_Component_Flow.md)).
+
+### High-Level User Flow
+
+```mermaid
+flowchart TD
+    A[Landing Page /] --> B{User action}
+    B -->|Try demo| C[Public Visualizer Lab /visualizer]
+    B -->|Create account| D[Register /register]
+    B -->|Sign in| E[Login /login]
+    C --> F{Save progress?}
+    F -->|No| C
+    F -->|Yes| E
+    D --> G[Dashboard /dashboard]
+    E --> G
+
+    G --> H[Learning Path /paths/:slug]
+    G --> I[Problem List /problems]
+    G --> J[Review Queue]
+    G --> K[Recent Submissions /submissions]
+    G --> L[Profile /profile]
+    G --> M[Settings /settings]
+
+    H --> N[Pattern Detail /patterns/:slug]
+    H --> O[Problem Workspace /problems/:slug]
+    I --> O
+    J --> O
+    N --> O
+
+    O --> P[Read concept and objectives]
+    P --> Q[Predict state / checkpoint]
+    Q --> R[Write code in Monaco]
+    R --> S{Choose action}
+    S -->|Run samples/custom input| T[Run result / Console]
+    S -->|Submit| U[Submission job / Verdict]
+    S -->|Visualize| V[Trace and Visualization Panel]
+    S -->|Ask for help| W[Hint Ladder / AI Mentor]
+
+    T --> R
+    U --> X{Result}
+    X -->|Accepted| Y[Reflection and Mastery Check]
+    X -->|Wrong/Error| Z[Failure Explanation]
+    Z --> W
+    W --> R
+    V --> AA[Step / Play / Pause / Speed / 2D-3D]
+    AA --> R
+    Y --> AB[Progress + Review Queue]
+    AB --> G
+
+    K --> AC[Submission Detail]
+    AC --> V
+    AC --> R
+
+    subgraph Admin[Admin area]
+      AD[Admin Problems /admin/problems]
+      AE[Admin Paths /admin/paths]
+      AF[Admin Operations /admin/operations]
+      AD --> AG[Publish Problem]
+      AE --> AH[Publish Learning Path]
+      AF --> AI[Monitor Queues and Errors]
+    end
+```
+
+### Core Problem Workspace Flow
+
+```mermaid
+flowchart LR
+    A[Problem Header] --> B[Objectives and Statement]
+    B --> C[Code Editor]
+    C --> D{Action Bar}
+
+    D -->|Run| E[Sample or Custom Input]
+    E --> F[Console Panel]
+    F --> C
+
+    D -->|Submit| G[Submission Queue]
+    G --> H[Verdict and Test Results]
+    H --> I{Accepted?}
+    I -->|No| J[Failure Category]
+    I -->|Yes| K[Reflection and Mastery Check]
+    J --> L[Hint Ladder / AI Explain Error]
+    L --> C
+    K --> M[Progress Update and Review Date]
+
+    D -->|Visualize| N[Trace Request]
+    N --> O[Trace Frames]
+    O --> P[VizPanel]
+    P --> Q[Timeline and Playback]
+    P --> R[Variables and Call Stack]
+    P --> S[2D / 3D Renderer]
+    P --> C
+
+    D -->|View history| T[Submission History]
+    T --> U[Compare Code / Re-visualize]
+    U --> C
+```
+
+### Visualization Component Flow
+
+```mermaid
+flowchart TD
+    A[Canonical Demo or User Code] --> B{Visualization source}
+    B -->|Canonical engine| C[TypeScript Generator]
+    B -->|Supported Python code| D[Trace Worker]
+    B -->|Unsupported code| E[Generic Runtime Trace or Clear Fallback]
+
+    C --> F[VizStep Frames]
+    D --> G[Line / Locals / Call Stack Events]
+    G --> H[Type Detector and DS Adapter]
+    H --> F
+    E --> I[Fallback Message]
+    I --> F
+
+    F --> J[Frame Validation and Limits]
+    J --> K[VizStore]
+    K --> L[VizCanvas]
+    L --> M[2D Renderer]
+    L --> N[3D R3F Renderer]
+    K --> O[PlaybackControls]
+    K --> P[Timeline]
+    K --> Q[StepExplanation]
+    K --> R[VariablesPanel]
+    K --> S[CallStackPanel]
+    K --> T[ComplexityPanel]
+```
+
+### AI & Hint Flow
+
+```mermaid
+flowchart TD
+    A[Learner clicks AI or Hint] --> B{AI mode enabled?}
+    B -->|No| C[Show enable-AI explanation or curated hint]
+    B -->|Yes| D[Select help level]
+    D --> E[L1 Nudge]
+    D --> F[L2 Explain Error]
+    D --> G[L3 Approach]
+    D --> H[L4 Small Fix]
+    H --> I{Explicit confirmation?}
+    I -->|No| J[Do not reveal snippet]
+    I -->|Yes| K[Generate narrowly scoped snippet]
+
+    E --> L[AI Gateway]
+    F --> L
+    G --> L
+    K --> L
+    L --> M[Prompt and Input Guardrails]
+    M --> N[Gemini Provider]
+    N --> O[Output Filter]
+    O --> P[AI Mentor Panel]
+    P --> Q[Ask follow-up]
+    P --> R[Return to Editor]
+```
+
+### Backend Request & Execution Architecture
+
+```mermaid
+sequenceDiagram
+    participant U as Learner Browser
+    participant F as React Frontend
+    participant A as FastAPI API
+    participant DB as PostgreSQL
+    participant Q as Redis/Celery
+    participant W as Worker
+    participant R as Isolated Runner
+    participant AI as AI Provider
+
+    U->>F: Click Run, Submit, Visualize, or Ask AI
+    F->>A: Authenticated API request
+    A->>A: Validate request and apply rate limit
+    A->>DB: Create submission/session/job record
+    A->>Q: Enqueue execution/trace task
+    A-->>F: Job ID / session ID
+    Q->>W: Deliver task
+    W->>R: Send bounded code and one test input
+    R-->>W: Output, verdict, runtime, trace events
+    W->>DB: Persist result and progress signal
+    F->>A: Poll status or open SSE stream
+    A-->>F: Status, verdict, frames, or AI tokens
+    F-->>U: Render console, visualization, hints, and progress
+
+    U->>F: Request AI help
+    F->>A: Problem + code + verdict + hint level
+    A->>AI: Guarded minimal context
+    AI-->>A: Streamed response
+    A-->>F: SSE/fetch stream
+    F-->>U: Render AI Mentor response
+```
+
+---
+
 ## Documentation
 
 - [Product Requirements Document](Docs/CubeDSA%20%E2%80%94%20Product%20Requirements%20Document%20(2).md)
