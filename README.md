@@ -43,9 +43,10 @@ CubeDSA currently supports **12 interactive 3D visualization modes** across thre
 CubeDSA/
 ├── package.json                  # npm workspaces root ("shared", "frontend", "backend")
 ├── tsconfig.base.json            # Shared TypeScript compiler settings
+├── docker-compose.yml            # Local stack orchestration (Postgres, Redis, API, Runner)
 ├── .env.example                  # Environment variable template
-├── Docs/                         # Product Requirements Document & UI flow specs
-├── shared/                       # @cubedsa/shared — domain & API contracts
+├── Docs/                         # PRD & UI component flow specs
+├── shared/                       # @cubedsa/shared — shared types & API contracts
 │   └── src/
 │       ├── dsa.ts                # Visualizer modes, 3D node/edge types, step telemetry
 │       ├── api.ts                # Health & AI explanation request/response DTOs
@@ -54,21 +55,20 @@ CubeDSA/
 │   ├── public/                   # Static assets
 │   └── src/
 │       ├── app/                  # Root application shell (App.tsx)
+│       ├── pages/                # Route-level pages
 │       ├── components/
 │       │   ├── hud/              # Controls, Inspector, Legend, Narrator, PlaybackDock
 │       │   └── scene/            # 3D Canvas, Nodes/Edges, Starfield, WebGL utils
 │       ├── engine/               # Pure TypeScript DSA algorithms & metadata
 │       ├── services/             # Typed backend API client (/api/*)
+│       ├── stores/               # Client state management
 │       └── types/                # Frontend type re-exports from @cubedsa/shared
-└── backend/                      # @cubedsa/backend — Express + Gemini API server
-    └── src/
-        ├── config/               # Environment loader (PORT, GEMINI_API_KEY, APP_URL)
-        ├── controllers/          # HTTP request handlers (health, ai)
-        ├── middleware/           # Request logger & centralized error handler
-        ├── routes/               # /api/health and /api/ai routes
-        ├── services/             # Gemini AI step-explanation service
-        ├── app.ts                # Express app & production static serving
-        └── index.ts              # Server bootstrap & graceful shutdown
+├── backend/                      # @cubedsa/backend — API server, DB & workers
+│   ├── src/                      # Current Express + Gemini API server
+│   ├── app/                      # Target FastAPI application (main.py, config.py, dependencies.py)
+│   ├── db/                       # Database models, session & seed scripts
+│   └── workers/                  # Celery execution & trace background tasks
+└── runner/                       # Isolated code execution sandbox
 ```
 
 ---
