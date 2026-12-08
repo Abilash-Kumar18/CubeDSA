@@ -1,1 +1,65 @@
-# Placeholder for FastAPI dependencies
+from typing import Annotated
+
+import jwt
+from fastapi import Depends
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.common.errors import ApiException
+from app.common.security import decode_access_token
+from db.models import User, UserRole
+from db.session import get_db
+
+_bearer_scheme = HTTPBearer(auto_error=False)
+
+
+async def get_current_user(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer_scheme)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> User:
+    if credentials is None or not credentials.credentials:
+        raise ApiException(401, "UNAUTHORIZED", "Authentication credentials were not provided.")
+
+    try:
+        payload = decode_access_token(credentials.credentials)
+    except jwt.PyJWTError:
+        raise ApiException(401, "INVALID_TOKEN", "Invalid or expired access token.")
+
+    user_id = payload.get("sub")
+    if not user_id or payload.get("type") != "access":
+        raise ApiException(401, "INVALID_TOKEN", "Invalid access token payload.")
+
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalar_one_or_none()
+    if user is None:
+        raise ApiException(401, "UNAUTHORIZED", "User account no longer exists.")
+    return user
+
+
+async def get_optional_user(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer_scheme)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> User | None:
+    if credentials is None or not credentials.credentials:
+        return None
+    try:
+        payload = decode_access_token(credentials.credentials)
+        user_id = payload.get("sub")
+        if not user_id or payload.get("type") != "access":
+            return None
+        result = await db.execute(select(User).where(User.id == user_id))
+        return result.scalar_one_or_none()
+    except jwt.PyJWTError:
+        return None
+
+
+def create_access_token_with_session(user_id: str, role: str, session_id: str | None = None) -> str:
+    # Helper imported lazily or kept in security.py
+    raise NotImplementedError
+    async def _role_guard(user: Annotated[User, Depends(get_current_user)]) -> User:
+        if user.role not in roles:
+            raise ApiException(403, "FORBIDDEN", "You do not have permission for this action.")
+        return user
+
+    return _role_guard
