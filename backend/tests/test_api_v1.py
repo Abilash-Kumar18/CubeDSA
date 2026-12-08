@@ -21,7 +21,7 @@ async def test_auth_register_login_refresh_and_reuse_detection(client: AsyncClie
         json={
             "email": "learner@example.com",
             "username": "learner1",
-            "password": "StrongPassword123!",
+            "password": "TimberWolf!94#Orbit",
         },
     )
     assert reg_res.status_code == 201
@@ -37,7 +37,7 @@ async def test_auth_register_login_refresh_and_reuse_detection(client: AsyncClie
         json={
             "email": "learner@example.com",
             "username": "learner2",
-            "password": "StrongPassword123!",
+            "password": "TimberWolf!94#Orbit",
         },
     )
     assert dup_res.status_code == 409
@@ -83,7 +83,7 @@ async def test_user_me_and_preferences(client: AsyncClient) -> None:
         json={
             "email": "prefs@example.com",
             "username": "prefsuser",
-            "password": "StrongPassword123!",
+            "password": "TimberWolf!94#Orbit",
         },
     )
     token = reg_res.json()["access_token"]

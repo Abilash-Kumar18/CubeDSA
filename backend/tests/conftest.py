@@ -4,6 +4,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
+from app.common.rate_limit import auth_rate_limiter
 from app.main import create_app
 from db.seed import seed_initial_content
 from db.session import Base, get_db
@@ -11,6 +12,7 @@ from db.session import Base, get_db
 
 @pytest.fixture
 async def client(tmp_path) -> AsyncGenerator[AsyncClient, None]:
+    auth_rate_limiter.reset()
     db_file = tmp_path / "test_cubedsa.db"
     test_engine = create_async_engine(
         f"sqlite+aiosqlite:///{db_file.as_posix()}",
